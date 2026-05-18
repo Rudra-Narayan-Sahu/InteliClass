@@ -1,0 +1,17 @@
+numpy
+pandas
+scikit-learn
+matplotlib
+
+dlib-20.0.99-cp313-cp313-win_amd64.whl
+git+https://github.com/ageitgey/face_recognition_models.git
+setuptools<70.0.0
+
+supabase # Supabase Python client library
+bcrypt # For password hashing
+
+segno # For generating QR codes
+pillow # For image processing
+
+
+streamlit # For building the web applicationpython.exe -m pip install --upgrade pip
