@@ -2,8 +2,8 @@ numpy
 pandas
 scikit-learn
 matplotlib
-
-dlib-20.0.99-cp313-cp313-win_amd64.whl
+dlib-bin
+# dlib-20.0.99-cp313-cp313-win_amd64.whl
 git+https://github.com/ageitgey/face_recognition_models.git
 setuptools<70.0.0
 

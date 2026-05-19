@@ -1,0 +1,49 @@
+# .gitignore for Smart-Classroom
+# Restricted: do not commit virtual environments or secret files
+venv/
+.venv/
+env/
+venv.bak/
+
+# Environment variables / secrets
+.env
+.env.*
+
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+pip-wheel-metadata/
+
+# Streamlit
+.streamlit/
+
+# Editor and IDE
+.vscode/
+.idea/
+
+# Pytest
+.pytest_cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Python cache and lock files
+*.sqlite3
+
+# Misc
+*.swp
+
+# If you have any local data or models, add them here, e.g.:
+# data/
+# models/
