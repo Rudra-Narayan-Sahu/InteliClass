@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  backend:
+    build: .
+    container_name: ai-attendance-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./database.db
+      - JWT_SECRET_KEY=change-this-secret-in-production
+      - DEBUG=false
+    volumes:
+      - ./database.db:/app/database.db
+      - ./uploads:/app/uploads
+      - ./embeddings:/app/embeddings
+    command: >
+      sh -c "python backend/seed.py && uvicorn backend.app.main:app --host 0.0.0.0 --port 8000"
+
+  frontend:
+    build: .
+    container_name: ai-attendance-frontend
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
+    environment:
+      - API_BASE_URL=http://backend:8000
+    command: streamlit run frontend/streamlit_app.py --server.port 8501 --server.headless true
