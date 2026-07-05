@@ -4,13 +4,16 @@ from fastapi.responses import JSONResponse
 
 from backend.app.core.config import settings
 from backend.app.core.logger import logger
-from backend.app.database.database import engine, Base
 from backend.app.api import health, authentication, student, attendance
+from backend.app.database.database import is_supabase_available, engine, Base
 
 
 def create_tables():
-    Base.metadata.create_all(bind=engine)
-    logger.info("Database tables created / verified.")
+    if not is_supabase_available():
+        Base.metadata.create_all(bind=engine)
+        logger.info("Local database tables created / verified.")
+    else:
+        logger.info("Using Supabase as database backend.")
 
 
 def create_app() -> FastAPI:

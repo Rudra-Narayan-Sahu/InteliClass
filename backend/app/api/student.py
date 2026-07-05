@@ -1,8 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, status
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, status
 from typing import List
 
-from backend.app.database.database import get_db
 from backend.app.schemas.student import StudentCreate, StudentUpdate, StudentOut
 from backend.app.schemas.response import APIResponse
 from backend.app.services.student_service import StudentService
@@ -12,8 +10,8 @@ router = APIRouter(prefix="/api/student", tags=["Student"])
 
 
 @router.post("/register", response_model=APIResponse)
-def register_student(data: StudentCreate, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    service = StudentService(db)
+def register_student(data: StudentCreate, current_user: dict = Depends(get_current_user)):
+    service = StudentService()
     try:
         student = service.register(data)
         return APIResponse(message="Student registered successfully.", data=student.model_dump())
@@ -22,15 +20,15 @@ def register_student(data: StudentCreate, db: Session = Depends(get_db), current
 
 
 @router.get("/all", response_model=APIResponse)
-def get_all_students(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    service = StudentService(db)
+def get_all_students(skip: int = 0, limit: int = 100, current_user: dict = Depends(get_current_user)):
+    service = StudentService()
     students = service.get_all(skip, limit)
     return APIResponse(data=[s.model_dump() for s in students])
 
 
 @router.get("/{student_id}", response_model=APIResponse)
-def get_student(student_id: int, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    service = StudentService(db)
+def get_student(student_id: int, current_user: dict = Depends(get_current_user)):
+    service = StudentService()
     student = service.get_by_id(student_id)
     if not student:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student not found.")
@@ -38,8 +36,8 @@ def get_student(student_id: int, db: Session = Depends(get_db), current_user: di
 
 
 @router.put("/{student_id}", response_model=APIResponse)
-def update_student(student_id: int, data: StudentUpdate, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    service = StudentService(db)
+def update_student(student_id: int, data: StudentUpdate, current_user: dict = Depends(get_current_user)):
+    service = StudentService()
     try:
         student = service.update(student_id, data)
         if not student:
@@ -50,8 +48,8 @@ def update_student(student_id: int, data: StudentUpdate, db: Session = Depends(g
 
 
 @router.delete("/{student_id}", response_model=APIResponse)
-def delete_student(student_id: int, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    service = StudentService(db)
+def delete_student(student_id: int, current_user: dict = Depends(get_current_user)):
+    service = StudentService()
     if not service.delete(student_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student not found.")
     return APIResponse(message="Student deleted successfully.")
@@ -61,10 +59,9 @@ def delete_student(student_id: int, db: Session = Depends(get_db), current_user:
 def register_face(
     student_id: int,
     file: UploadFile = File(...),
-    db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
-    service = StudentService(db)
+    service = StudentService()
     image_bytes = file.file.read()
     try:
         student = service.register_face(student_id, image_bytes)
@@ -77,10 +74,9 @@ def register_face(
 def register_voice(
     student_id: int,
     file: UploadFile = File(...),
-    db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
-    service = StudentService(db)
+    service = StudentService()
     audio_bytes = file.file.read()
     try:
         student = service.register_voice(student_id, audio_bytes)

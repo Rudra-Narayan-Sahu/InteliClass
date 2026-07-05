@@ -5,7 +5,7 @@ import io
 
 import os
 
-API_BASE = os.getenv("API_BASE_URL", "http://localhost:8000")
+API_BASE = os.getenv("API_BASE_URL", os.getenv("BACKEND_URL", "http://localhost:8001"))
 
 if "token" not in st.session_state:
     st.session_state.token = None

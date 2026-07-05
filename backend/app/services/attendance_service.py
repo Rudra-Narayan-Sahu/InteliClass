@@ -1,5 +1,4 @@
 from typing import List, Optional
-from sqlalchemy.orm import Session
 from datetime import datetime
 
 from backend.app.repositories.attendance_repository import AttendanceRepository
@@ -8,15 +7,14 @@ from backend.app.schemas.attendance import AttendanceOut
 from backend.app.services.face_service import face_service
 from backend.app.services.voice_service import voice_service
 from backend.app.ai_models.fusion_model import fusion_model
-from backend.app.database.models import AttendanceStatus
 from backend.app.core.logger import logger
 
 
 class AttendanceService:
 
-    def __init__(self, db: Session):
-        self.att_repo = AttendanceRepository(db)
-        self.stu_repo = StudentRepository(db)
+    def __init__(self, db=None):
+        self.att_repo = AttendanceRepository()
+        self.stu_repo = StudentRepository()
 
     def mark_attendance(
         self,
@@ -30,22 +28,22 @@ class AttendanceService:
 
         existing_today = self.att_repo.get_today_by_student(student_id)
         if existing_today:
-            raise ValueError(f"Attendance already marked today for {student.name}.")
+            raise ValueError(f"Attendance already marked today for {student.get('name')}.")
 
         face_match = False
         voice_match = False
         face_confidence = None
         voice_confidence = None
 
-        if face_image and student.face_embedding:
+        if face_image and student.get("face_embedding"):
             import cv2
             import numpy as np
             nparr = np.frombuffer(face_image, np.uint8)
             img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-            face_match, face_confidence = face_service.verify(img, student.face_embedding)
+            face_match, face_confidence = face_service.verify(img, student["face_embedding"])
 
-        if voice_audio and student.voice_embedding:
-            voice_match, voice_confidence = voice_service.verify(voice_audio, student.voice_embedding)
+        if voice_audio and student.get("voice_embedding"):
+            voice_match, voice_confidence = voice_service.verify(voice_audio, student["voice_embedding"])
 
         is_match, fused_confidence = fusion_model.predict(face_confidence, voice_confidence)
 
@@ -56,12 +54,12 @@ class AttendanceService:
         record = self.att_repo.create(
             student_id=student_id,
             confidence_score=fused_confidence,
-            status=AttendanceStatus.PRESENT,
+            status="present",
             verified_by_face=int(face_match),
             verified_by_voice=int(voice_match),
         )
 
-        logger.info(f"Attendance marked for {student.name} (confidence: {fused_confidence:.2f})")
+        logger.info(f"Attendance marked for {student.get('name')} (confidence: {fused_confidence:.2f})")
         return self._to_out(record, student)
 
     def get_today_attendance(self) -> List[AttendanceOut]:
@@ -82,20 +80,20 @@ class AttendanceService:
         records = self.att_repo.get_report(start, end)
         return [self._enrich(r) for r in records]
 
-    def _enrich(self, record) -> AttendanceOut:
-        student = self.stu_repo.get_by_id(record.student_id)
+    def _enrich(self, record: dict) -> AttendanceOut:
+        student = self.stu_repo.get_by_id(record.get("student_id"))
         return self._to_out(record, student)
 
     @staticmethod
-    def _to_out(record, student=None) -> AttendanceOut:
+    def _to_out(record: dict, student: dict = None) -> AttendanceOut:
         return AttendanceOut(
-            id=record.id,
-            student_id=record.student_id,
-            student_name=student.name if student else None,
-            roll_number=student.roll_number if student else None,
-            attendance_date=record.attendance_date,
-            confidence_score=record.confidence_score,
-            status=record.status.value if hasattr(record.status, 'value') else record.status,
-            verified_by_face=record.verified_by_face or 0,
-            verified_by_voice=record.verified_by_voice or 0,
+            id=record.get("id"),
+            student_id=record.get("student_id"),
+            student_name=student.get("name") if student else None,
+            roll_number=student.get("roll_number") if student else None,
+            attendance_date=record.get("attendance_date"),
+            confidence_score=record.get("confidence_score"),
+            status=record.get("status", "present"),
+            verified_by_face=record.get("verified_by_face", 0),
+            verified_by_voice=record.get("verified_by_voice", 0),
         )

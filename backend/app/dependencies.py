@@ -1,18 +1,14 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from sqlalchemy.orm import Session
 from typing import Optional
 
-from backend.app.database.database import get_db
 from backend.app.core.security import decode_access_token
-from backend.app.repositories.student_repository import StudentRepository
 
 security = HTTPBearer()
 
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
-    db: Session = Depends(get_db),
 ) -> dict:
     token = credentials.credentials
     payload = decode_access_token(token)
@@ -26,12 +22,10 @@ def get_current_user(
 
 def get_optional_user(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
-    db: Session = Depends(get_db),
 ) -> Optional[dict]:
     if credentials is None:
         return None
-    payload = decode_access_token(credentials.credentials)
-    return payload
+    return decode_access_token(credentials.credentials)
 
 
 def require_role(role: str):

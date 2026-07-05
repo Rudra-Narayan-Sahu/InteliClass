@@ -2,7 +2,7 @@
 import requests
 import sys
 
-BASE = "http://localhost:8000"
+BASE = "http://localhost:8001"
 
 
 def test_health():

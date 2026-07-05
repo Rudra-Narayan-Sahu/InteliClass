@@ -1,6 +1,4 @@
-import json
-from typing import List, Optional
-from sqlalchemy.orm import Session
+from typing import List, Optional, Dict, Any
 
 from backend.app.repositories.student_repository import StudentRepository
 from backend.app.schemas.student import StudentCreate, StudentUpdate, StudentOut
@@ -11,15 +9,15 @@ from backend.app.core.logger import logger
 
 class StudentService:
 
-    def __init__(self, db: Session):
-        self.repo = StudentRepository(db)
+    def __init__(self, db=None):
+        self.repo = StudentRepository()
 
     def register(self, data: StudentCreate) -> StudentOut:
         existing = self.repo.get_by_roll_number(data.roll_number)
         if existing:
             raise ValueError(f"Student with roll number '{data.roll_number}' already exists.")
         student = self.repo.create(**data.model_dump())
-        logger.info(f"Student registered: {student.name} ({student.roll_number})")
+        logger.info(f"Student registered: {student.get('name')} ({student.get('roll_number')})")
         return self._to_out(student)
 
     def get_by_id(self, student_id: int) -> Optional[StudentOut]:
@@ -66,15 +64,15 @@ class StudentService:
         return self._to_out(student)
 
     @staticmethod
-    def _to_out(student) -> StudentOut:
+    def _to_out(student: dict) -> StudentOut:
         return StudentOut(
-            id=student.id,
-            name=student.name,
-            roll_number=student.roll_number,
-            department=student.department,
-            semester=student.semester,
-            email=student.email,
-            phone=student.phone,
-            has_face_embedding=bool(student.face_embedding),
-            has_voice_embedding=bool(student.voice_embedding),
+            id=student.get("id") or student.get("student_id"),
+            name=student.get("name", ""),
+            roll_number=student.get("roll_number", ""),
+            department=student.get("department"),
+            semester=student.get("semester"),
+            email=student.get("email"),
+            phone=student.get("phone"),
+            has_face_embedding=bool(student.get("face_embedding")),
+            has_voice_embedding=bool(student.get("voice_embedding")),
         )
