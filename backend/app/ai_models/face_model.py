@@ -1,7 +1,6 @@
 import numpy as np
 import cv2
 from typing import List, Optional, Tuple
-
 from backend.app.core.config import settings
 from backend.app.core.logger import logger
 
